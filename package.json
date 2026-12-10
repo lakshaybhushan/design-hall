@@ -6,14 +6,30 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint"
+    "lint": "eslint ."
+  },
+  "overrides": {
+    "brace-expansion": "1.1.22",
+    "braces": "3.0.3",
+    "browserslist": "4.29.6",
+    "micromatch": "4.0.8",
+    "minimatch": "3.1.5",
+    "picomatch": "2.3.2",
+    "postcss": "8.5.34",
+    "postcss-selector-parser": "6.1.6",
+    "sucrase": "3.35.1",
+    "yaml": "2.9.1"
   },
   "dependencies": {
     "autoprefixer": "10.4.15",
-    "next": "13.4.19",
-    "postcss": "8.4.28",
-    "react": "18.2.0",
-    "react-dom": "18.2.0",
+    "next": "16.5.1",
+    "postcss": "8.5.34",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
     "tailwindcss": "3.3.3"
+  },
+  "devDependencies": {
+    "eslint": "^9.39.5",
+    "eslint-config-next": "^16.5.1"
   }
 }
