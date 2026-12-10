@@ -3,40 +3,28 @@ import Image from "next/image";
 import styles from "./page.module.css";
 import { useRef } from "react";
 
+const IMAGE_COUNT = 16;
+
 export default function Index() {
-  let steps = 0;
-  let currentIndex = 0;
-  let nbOfImages = 0;
-  let maxNumberOfImages = 8;
-  let refs = [];
+  const rootRef = useRef(null);
+  const steps = useRef(0);
+  const currentIndex = useRef(0);
+  const nbOfImages = useRef(0);
+  const maxNumberOfImages = 8;
 
-  const manageMouseMove = (e) => {
-    const { clientX, clientY, movementX, movementY } = e;
+  const getImages = () =>
+    Array.from(rootRef.current?.querySelectorAll("img") ?? []);
 
-    steps += Math.abs(movementX) + Math.abs(movementY);
-
-    if (steps >= currentIndex * 150) {
-      moveImage(clientX, clientY);
-
-      if (nbOfImages == maxNumberOfImages) {
-        removeImage();
-      }
+  const getCurrentImages = () => {
+    const images = getImages();
+    const visible = [];
+    const indexOfFirst = currentIndex.current - nbOfImages.current;
+    for (let i = indexOfFirst; i < currentIndex.current; i++) {
+      let targetIndex = i;
+      if (targetIndex < 0) targetIndex += images.length;
+      if (images[targetIndex]) visible.push(images[targetIndex]);
     }
-
-    if (currentIndex == refs.length) {
-      currentIndex = 0;
-      steps = -150;
-    }
-  };
-
-  const moveImage = (x, y) => {
-    const currentImage = refs[currentIndex].current;
-    currentImage.style.left = x + "px";
-    currentImage.style.top = y + "px";
-    currentImage.style.display = "block";
-    currentIndex++;
-    nbOfImages++;
-    setZIndex();
+    return visible;
   };
 
   const setZIndex = () => {
@@ -48,43 +36,55 @@ export default function Index() {
 
   const removeImage = () => {
     const images = getCurrentImages();
-    images[0].style.display = "none";
-    nbOfImages--;
+    if (images[0]) images[0].style.display = "none";
+    nbOfImages.current--;
   };
 
-  const getCurrentImages = () => {
-    let images = [];
-    let indexOfFirst = currentIndex - nbOfImages;
-    for (let i = indexOfFirst; i < currentIndex; i++) {
-      let targetIndex = i;
-      if (targetIndex < 0) targetIndex += refs.length;
-      images.push(refs[targetIndex].current);
+  const moveImage = (x, y) => {
+    const currentImage = getImages()[currentIndex.current];
+    if (!currentImage) return;
+    currentImage.style.left = x + "px";
+    currentImage.style.top = y + "px";
+    currentImage.style.display = "block";
+    currentIndex.current++;
+    nbOfImages.current++;
+    setZIndex();
+  };
+
+  const manageMouseMove = (e) => {
+    const { clientX, clientY, movementX, movementY } = e;
+
+    steps.current += Math.abs(movementX) + Math.abs(movementY);
+
+    if (steps.current >= currentIndex.current * 150) {
+      moveImage(clientX, clientY);
+
+      if (nbOfImages.current == maxNumberOfImages) {
+        removeImage();
+      }
     }
-    return images;
+
+    if (currentIndex.current == IMAGE_COUNT) {
+      currentIndex.current = 0;
+      steps.current = -150;
+    }
   };
 
   return (
     <div
-      onMouseMove={(e) => {
-        manageMouseMove(e);
-      }}
+      ref={rootRef}
+      onMouseMove={manageMouseMove}
       className={styles.main}>
-      {[...Array(16).keys()].map((_, index) => {
-        const ref = useRef(null);
-
-        refs.push(ref);
-        return (
-          <Image
-            key={index}
-            ref={ref}
-            src={`/images/${index}.jpg`}
-            width={1000}
-            height={1000}
-            alt="designHall-Lakshay"
-            priority={true}
-          />
-        );
-      })}
+      {Array.from({ length: IMAGE_COUNT }, (_, index) => (
+        <Image
+          key={index}
+          src={`/images/${index}.jpg`}
+          width={1000}
+          height={1000}
+          alt="designHall-Lakshay"
+          priority={true}
+        />
+      ))}
 
       <h1 className="text-4xl mt-10 md:ml-10 z-[100000] font-medium select-none underline underline-offset-4 md:text-left text-center left-0 right-0 absolute">
         designHall<span className="text-[#53ffa3]">.</span>
@@ -113,7 +113,7 @@ export default function Index() {
         ~ {maxNumberOfImages + 8} images
       </p>
 
-      <p className="md:hidden text-center mt-[30vh] mx-10">Sorry but this site requires mouse interaction so it can't be available on <span className="text-[#53ffa3] underline underline-offset-4">mobile devices</span></p>
+      <p className="md:hidden text-center mt-[30vh] mx-10">Sorry but this site requires mouse interaction so it can&apos;t be available on <span className="text-[#53ffa3] underline underline-offset-4">mobile devices</span></p>
 
     </div>
   );
